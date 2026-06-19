@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GroeiMaatje — met Glop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="appwrap">
+<div class="phone">
+  <div class="screen" id="screen">
+
+    <!-- ===================== SETUP (eerste keer) ===================== -->
+    <div class="view" id="view-setup">
+      <div class="setup">
+        <div class="alienbig" id="setupAlien"></div>
+        <h1>Hoi! Ik ben Glop &#128075;</h1>
+        <p>Ik ben per ongeluk met mijn ruimteschip op aarde geland &mdash; en ik vind het hier hartstikke leuk! Help je mee om gezond te eten en te bewegen, zodat we samen mijn schip weer kunnen repareren?</p>
+        <input type="text" id="nameInput" placeholder="Hoe heet jij?" maxlength="16">
+        <button class="bigbtn" id="startBtn" disabled>Laten we beginnen!</button>
+      </div>
+    </div>
+
+    <!-- ===================== TUIN / HOME ===================== -->
+    <div class="view" id="view-home">
+      <div class="topbar">
+        <div>
+          <div class="sub" id="homeGreet">Hoi!</div>
+          <div class="greet">Missie Ruimteschip</div>
+        </div>
+        <div class="streak-pill"><span id="streakIcon">&#128293;</span><span id="streakNum">0</span></div>
+      </div>
+
+      <div class="hero-card" onclick="goTo('buddy')">
+        <div class="hero-svg-wrap" id="homeAlienWrap"></div>
+        <div class="hero-info">
+          <div class="label" id="homeStageLabel">Niveau 1</div>
+          <div class="stage" id="homeStageName">Net geland</div>
+          <div class="barwrap"><div class="barfill" id="homeBar" style="width:0%"></div></div>
+          <div class="barlabel" id="homePointsLabel">0 / 200 sterrenstof</div>
+        </div>
+      </div>
+
+      <div class="section-title">Scan je bord</div>
+      <div class="scan-card">
+        <div class="deco"></div>
+        <div class="scan-title">Wat eet je vandaag?</div>
+        <div class="scan-desc">Maak een foto. Glop schat samen met jou de hoeveelheden &mdash; jij blijft de baas over het antwoord.</div>
+        <button class="scan-btn" id="scanBtn" onclick="runScan()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 7h2l1.5-2h9L18 7h2a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Foto maken
+        </button>
+        <div class="meal-result" id="mealResult">
+          <div class="row"><span id="mealItem1Name">Volkoren boterham</span><b>1 stuk</b></div>
+          <div class="row">
+            <span>Pindakaas</span>
+            <input type="range" min="0" max="30" value="12" id="pindakaasSlider" oninput="document.getElementById('pindakaasVal').textContent=this.value">
+            <b><span id="pindakaasVal">12</span> g</b>
+          </div>
+          <div class="row"><span>Glas melk</span><b>200 ml</b></div>
+          <div class="confidence">&#128207; Klopt dit ongeveer? Schuif aan als het meer of minder was &mdash; zo leert Glop jouw porties beter inschatten.</div>
+          <button class="meal-confirm" onclick="confirmMeal()">Klopt, opslaan! (+15 sterrenstof)</button>
+        </div>
+      </div>
+
+      <div class="section-title">
+        Vandaag se uitdagingen
+        <span class="more" onclick="goTo('history')">Geschiedenis &rsaquo;</span>
+      </div>
+      <div class="quest-list" id="questList"></div>
+
+      <div class="section-title">Glop zegt</div>
+      <div class="chat-bubble">
+        <div class="ic" id="chatAlienIcon"></div>
+        <div>
+          <div class="who">Glop</div>
+          <div id="chatText">Hoi! Ik kijk graag mee hoe het vandaag gaat. Wat gaan we doen?</div>
+          <div class="chat-options" id="chatOptions"></div>
+        </div>
+      </div>
+
+      <div class="privacy-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7A7E93" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+        <span>Alles wat je invult blijft alleen op dit apparaat staan. Niets wordt verzonden of verkocht.</span>
+      </div>
+
+      <div class="nav">
+        <button class="nav-item active" data-nav="home" onclick="goTo('home')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          Tuin
+        </button>
+        <button class="nav-item" data-nav="move" onclick="goTo('move')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 7m3-7l3 7M9 11l-4 2m7-2l4 2"/></svg>
+          Bewegen
+        </button>
+        <button class="nav-item" data-nav="history" onclick="goTo('history')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Geschiedenis
+        </button>
+        <button class="nav-item" data-nav="buddy" onclick="goTo('buddy')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+          Glop
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== BEWEGEN ===================== -->
+    <div class="view" id="view-move">
+      <div class="topbar">
+        <div>
+          <div class="sub">Kies een activiteit</div>
+          <div class="greet">Tijd om te bewegen!</div>
+        </div>
+      </div>
+      <div class="activity-grid" id="activityGrid"></div>
+
+      <div class="section-title" style="margin-top:18px;">Deze week bewogen</div>
+      <div class="stat-grid" style="padding:0 18px;">
+        <div class="stat-box"><div class="num" id="weekMinutes">0</div><div class="lbl">minuten</div></div>
+        <div class="stat-box"><div class="num" id="weekSessions">0</div><div class="lbl">keer bewogen</div></div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-item" data-nav="home" onclick="goTo('home')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          Tuin
+        </button>
+        <button class="nav-item active" data-nav="move" onclick="goTo('move')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 7m3-7l3 7M9 11l-4 2m7-2l4 2"/></svg>
+          Bewegen
+        </button>
+        <button class="nav-item" data-nav="history" onclick="goTo('history')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Geschiedenis
+        </button>
+        <button class="nav-item" data-nav="buddy" onclick="goTo('buddy')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+          Glop
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== TIMER ===================== -->
+    <div class="view" id="view-timer">
+      <div class="timer-view">
+        <div class="ic" id="timerIcon">&#127939;</div>
+        <h2 id="timerActivityName">Buitenspelen</h2>
+        <div class="timer-clock" id="timerClock">00:00</div>
+        <div class="timer-controls" id="timerControlsRow">
+          <button class="start" id="timerStartBtn" onclick="timerStart()">Start</button>
+        </div>
+        <button class="timer-back" onclick="timerCancel()">&larr; Terug naar activiteiten</button>
+      </div>
+    </div>
+
+    <!-- ===================== GESCHIEDENIS ===================== -->
+    <div class="view" id="view-history">
+      <div class="topbar">
+        <div>
+          <div class="sub">Alles wat je hebt gedaan</div>
+          <div class="greet">Geschiedenis</div>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+
+      <div class="nav">
+        <button class="nav-item" data-nav="home" onclick="goTo('home')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          Tuin
+        </button>
+        <button class="nav-item" data-nav="move" onclick="goTo('move')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 7m3-7l3 7M9 11l-4 2m7-2l4 2"/></svg>
+          Bewegen
+        </button>
+        <button class="nav-item active" data-nav="history" onclick="goTo('history')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Geschiedenis
+        </button>
+        <button class="nav-item" data-nav="buddy" onclick="goTo('buddy')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+          Glop
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== GLOP / BUDDY / FAMILIE ===================== -->
+    <div class="view" id="view-buddy">
+      <div class="topbar">
+        <div>
+          <div class="sub">Jouw maatje</div>
+          <div class="greet">Glop &amp; het schip</div>
+        </div>
+      </div>
+      <div class="buddy-view">
+        <div class="alienbig" id="buddyAlienWrap"></div>
+        <h2 id="buddyName">Glop</h2>
+        <div class="mood" id="buddyMood">Voelt zich goed!</div>
+
+        <div class="ship-card">
+          <div class="lbl">Ruimteschip-reparatie</div>
+          <div class="barwrap" style="margin-top:8px;"><div class="barfill" id="buddyBar" style="width:0%"></div></div>
+          <div class="barlabel" id="buddyPointsLabel" style="text-align:left;">0 / 200 sterrenstof</div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box"><div class="num" id="statTotalPoints">0</div><div class="lbl">sterrenstof totaal</div></div>
+          <div class="stat-box"><div class="num" id="statStreak">0</div><div class="lbl">dagen op rij</div></div>
+          <div class="stat-box"><div class="num" id="statMeals">0</div><div class="lbl">maaltijden gelogd</div></div>
+          <div class="stat-box"><div class="num" id="statMoveMinutes">0</div><div class="lbl">minuten bewogen</div></div>
+        </div>
+
+        <button class="bigbtn ghost" style="margin-top:16px;" onclick="resetAll()">Begin opnieuw (alles wissen)</button>
+      </div>
+
+      <div class="nav">
+        <button class="nav-item" data-nav="home" onclick="goTo('home')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          Tuin
+        </button>
+        <button class="nav-item" data-nav="move" onclick="goTo('move')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 7m3-7l3 7M9 11l-4 2m7-2l4 2"/></svg>
+          Bewegen
+        </button>
+        <button class="nav-item" data-nav="history" onclick="goTo('history')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Geschiedenis
+        </button>
+        <button class="nav-item active" data-nav="buddy" onclick="goTo('buddy')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+          Glop
+        </button>
+      </div>
+    </div>
+
+    <!-- LEVEL UP OVERLAY -->
+    <div class="levelup-overlay" id="levelupOverlay">
+      <div class="alienbig" id="levelupAlien"></div>
+      <h2 id="levelupTitle">Level omhoog!</h2>
+      <p id="levelupDesc">Glop's schip is weer een stukje verder gerepareerd.</p>
+      <button class="bigbtn" style="width:auto;padding:12px 28px;" onclick="closeLevelup()">Vet gaaf!</button>
+    </div>
+
+  </div>
+  <div class="toast" id="toast">Sterrenstof verdiend!</div>
+</div>
+<p class="caption">GroeiMaatje &mdash; jouw voortgang wordt automatisch bewaard op dit apparaat.</p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
